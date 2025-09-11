@@ -3,25 +3,29 @@
 import Image from 'next/image'
 import { ShoppingCart } from 'lucide-react'
 import { redirect } from 'next/navigation'
-import { Product, ProductCardProps } from '@/types'
+
+import { ProductCardProps } from '@/types'
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-
-     const handleBuyProduct = async () => {
+  const handleBuyProduct = async () => {
     const { id: productId, price, stripe_price_id: stripePriceId } = product
 
     const response = await fetch('/api/checkout-session', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ stripePriceId, productId, price })
+      body: JSON.stringify({ stripePriceId, productId, price }),
     })
 
     if (!response.ok) {
       const errorData = await response.json()
       console.error('Failed to create checkout session:', errorData)
-      alert(`เกิดข้อผิดพลาดในการเริ่มการชำระเงิน: ${errorData.error || response.statusText}`)
+      alert(
+        `เกิดข้อผิดพลาดในการเริ่มการชำระเงิน: ${
+          errorData.error || response.statusText
+        }`
+      )
       return
     }
 
@@ -48,7 +52,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       </div>
 
       <div className="p-4">
-        <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-zinc-800">{product.name}</h3>
+        <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-gray-800">
+          {product.name}
+        </h3>
 
         <div className="flex items-center justify-between">
           <span className="text-2xl font-bold text-gray-900">
@@ -57,9 +63,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               currency: 'THB',
             }).format(product.price / 100)}
           </span>
-          <button 
-          onClick={handleBuyProduct}
-          className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition-colors duration-200 hover:bg-blue-700">
+
+          <button
+            onClick={handleBuyProduct}
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+          >
             <ShoppingCart className="h-4 w-4" />
             Buy Now
           </button>
@@ -70,4 +78,5 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 }
 
 export default ProductCard
+
 
